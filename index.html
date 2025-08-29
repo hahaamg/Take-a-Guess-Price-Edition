@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜猜多少錢 Take a Guess</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 歡迎畫面 -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="container">
+            <div class="welcome-content">
+                <h1 class="game-title">Take a Guess: Price Edition</h1>
+                <p class="game-subtitle">測試您的價格直覺，看看能得多少分！</p>
+                
+                <!-- 移除難度等級，改為開始遊戲按鈕 -->
+                <div class="start-section" style="margin: 24px 0; text-align: center;">
+                    <button id="startGame" class="btn btn--primary btn--lg">開始遊戲</button>
+                </div>
+                
+                <div class="game-rules">
+                    <h4>🎮 遊戲規則</h4>
+                    <ul>
+                        <li>猜測各種商品的價格</li>
+                        <li>每個商品都有時間限制</li>
+                        <li>答案越接近真實價格，得分越高</li>
+                        <li>連續答對可獲得獎勵分數</li>
+                        <li>完成10個商品為一輪遊戲</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遊戲畫面 -->
+    <div id="gameScreen" class="screen">
+        <div class="container">
+            <div class="game-header">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">分數</span>
+                        <span id="score" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">連續答對</span>
+                        <span id="streak" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">題目</span>
+                        <span id="currentQuestion" class="stat-value">1</span>
+                        <span class="stat-total">/10</span>
+                    </div>
+                </div>
+                
+                <div class="timer-container">
+                    <div class="timer-bar">
+                        <div id="timerFill" class="timer-fill"></div>
+                    </div>
+                    <span id="timeLeft" class="timer-text">30</span>
+                </div>
+            </div>
+
+            <div class="game-content">
+                <div class="item-card">
+                    <!-- 將表情改為圖片顯示 -->
+                    <img class="item-image" id="itemImage" src="" alt="商品圖片" />
+                    <p class="image-credit" id="imageCredit" style="display:none;"></p>
+                    <h2 class="item-name" id="itemName">商品名稱</h2>
+                    <p class="item-category" id="itemCategory">類別</p>
+                    <p class="item-hint" id="itemHint">提示內容</p>
+                </div>
+
+                <div class="guess-section">
+                    <div class="price-input-container">
+                        <span class="currency">$</span>
+                        <input type="number" id="priceGuess" class="price-input" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="submitGuess" class="btn btn--primary btn--lg">提交答案</button>
+                        <button id="showHint" class="btn btn--secondary">💡 顯示提示</button>
+                    </div>
+                </div>
+
+                <div id="feedback" class="feedback-section hidden">
+                    <div class="feedback-content">
+                        <div id="feedbackIcon" class="feedback-icon">✅</div>
+                        <h3 id="feedbackTitle" class="feedback-title">答對了！</h3>
+                        <p id="feedbackMessage" class="feedback-message">您的猜測很準確！</p>
+                        <div class="price-comparison">
+                            <div class="price-item">
+                                <span class="price-label">您的猜測</span>
+                                <span id="userGuess" class="price-value">$0.00</span>
+                            </div>
+                            <div class="price-item">
+                                <span class="price-label">實際價格</span>
+                                <span id="actualPrice" class="price-value">$0.00</span>
+                            </div>
+                        </div>
+                        <button id="nextQuestion" class="btn btn--primary">下一題</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結束畫面 -->
+    <div id="endScreen" class="screen">
+        <div class="container">
+            <div class="end-content">
+                <div class="final-score-section">
+                    <div class="trophy-icon">🏆</div>
+                    <h1 class="end-title">遊戲結束！</h1>
+                    <div class="final-score">
+                        <span class="score-label">最終分數</span>
+                        <span id="finalScore" class="score-number">0</span>
+                    </div>
+                    <div id="scoreRating" class="score-rating">完美表現！</div>
+                </div>
+
+                <div class="achievements-section">
+                    <h3>🎉 獲得成就</h3>
+                    <div id="achievementsList" class="achievements-grid">
+                        <!-- 成就項目會動態插入 -->
+                    </div>
+                </div>
+
+                <div class="game-stats">
+                    <h3>📊 本輪統計</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number" id="correctAnswers">0</span>
+                            <span class="stat-desc">答對題數</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="bestStreak">0</span>
+                            <span class="stat-desc">最佳連續</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="avgAccuracy">0%</span>
+                            <span class="stat-desc">平均準確度</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="end-actions">
+                    <button id="playAgain" class="btn btn--primary btn--lg">再玩一次</button>
+                    <button id="backToHome" class="btn btn--secondary">回主畫面</button>
+                    <button id="viewLeaderboard" class="btn btn--outline">查看排行榜</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排行榜模態窗 -->
+    <div id="leaderboardModal" class="modal hidden">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 排行榜</h2>
+                <button class="modal-close" id="closeLeaderboard">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 移除難度分頁，改為單一排行榜 -->
+                <div id="leaderboardList" class="leaderboard-list">
+                    <!-- 排行榜內容會動態插入 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置與資料檔 -->
+    <script src="config.js"></script>
+    <script src="items.js"></script>
+    <!-- 主程式 -->
+    <script src="app.js"></script>
+</body>
+</html>
